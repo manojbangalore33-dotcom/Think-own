@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Live Photo Capture</title>
+<style>
+  body { font-family: Arial; text-align: center; margin-top: 30px; }
+  video { width: 90%; max-width: 400px; border: 1px solid #ccc; }
+  button { padding: 10px 20px; font-size: 16px; margin-top: 15px; }
+</style>
+</head>
+<body>
+
+<h2>Camera Verification</h2>
+<p>Please allow camera access and take a photo</p>
+
+<video id="video" autoplay playsinline></video><br>
+<button onclick="capturePhoto()">Capture Photo</button>
+
+<canvas id="canvas" style="display:none;"></canvas>
+
+<script>
+const video = document.getElementById("video");
+
+navigator.mediaDevices.getUserMedia({ video: true })
+.then(stream => {
+  video.srcObject = stream;
+})
+.catch(err => {
+  alert("Camera permission denied");
+});
+
+function capturePhoto() {
+  const canvas = document.getElementById("canvas");
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext("2d").drawImage(video, 0, 0);
+
+  const imageData = canvas.toDataURL("image/jpeg");
+
+  fetch("upload.php", {
+    method: "POST",
+    body: imageData
+  })
+  .then(() => alert("Photo captured successfully"))
+  .catch(() => alert("Upload failed"));
+}
+</script>
+
+</body>
+</html>
